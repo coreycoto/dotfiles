@@ -58,6 +58,8 @@ class DotfilesCliTests(unittest.TestCase):
             (("update", "--dry-run"), ["--update"]),
             (("prune", "vercel", "npm:neon"), ["vercel", "npm:neon"]),
             (("prune", "--apply", "vercel"), ["--apply", "vercel"]),
+            (("prune", "--project-root", "projects", "bun"),
+             ["--project-root", str((self.root / "projects").resolve()), "bun"]),
         ):
             with self.subTest(args=args):
                 result = self.run_cli(*args, exit_code="7")

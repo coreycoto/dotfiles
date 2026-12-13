@@ -41,6 +41,9 @@ if [[ "${1:-}" == status || "${1:-}" == update || "${1:-}" == prune ]]; then
     (( keep )) && retained+=("$entry")
   done
   path=("${retained[@]}")
+  if [[ "$1" == prune ]]; then
+    export DOTFILES_PRUNE_CALLER_CWD="$PWD"
+  fi
   # A Mise shim also selects versions from the working directory. Resolve
   # Python from home so an unrelated project's selector cannot override it.
   builtin cd -- "$HOME" || exit 1

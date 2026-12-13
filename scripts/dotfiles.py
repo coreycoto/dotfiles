@@ -18,7 +18,9 @@ def main():
     update = commands.add_parser("update", help="upgrade Homebrew packages and selected Mise tools")
     update.add_argument("--dry-run", action="store_true", help="preview available upgrades")
     prune = commands.add_parser("prune", help="review or remove unused versions of named Mise tools")
-    prune.add_argument("--apply", action="store_true", help="remove the versions identified by Mise")
+    prune.add_argument("--apply", action="store_true", help="uninstall individually verified extra versions")
+    prune.add_argument("--project-root", action="append", default=[],
+                       help="also inspect project selectors under this path")
     prune.add_argument("tools", nargs="+", help="Mise tool names to review")
     commands.add_parser("status", help="check Homebrew and Mise versions and available updates")
     commands.add_parser("check", help="run the checkout's validation suite in a disposable home")
@@ -51,8 +53,12 @@ def main():
 
     if args.command == "prune":
         script = REPO / "scripts/mise-prune.py"
-        flags = (["--apply"] if args.apply else []) + args.tools
-        os.execv(sys.executable, [sys.executable, str(script), *flags])
+        flags = ["--apply"] if args.apply else []
+        caller = Path(os.environ.pop("DOTFILES_PRUNE_CALLER_CWD", os.getcwd()))
+        for project_root in args.project_root:
+            root = caller / Path(project_root).expanduser()
+            flags.extend(["--project-root", str(root.resolve())])
+        os.execv(sys.executable, [sys.executable, str(script), *flags, *args.tools])
 
     script = REPO / "scripts/mise-tools.py"
     flags = ["--update"] if args.command == "update" else []
