@@ -182,6 +182,26 @@ cask upgrades. Automatic Homebrew cleanup is disabled for this command. Run
 `dotfiles status` afterwards to refresh the startup banner. Normal chezmoi
 application preserves unmanaged files and does not uninstall software.
 
+Review accumulated versions with the explicit, offline pruning command.
+Name the tools to review. The command previews by default.
+
+```sh
+dotfiles prune vercel npm:agent-browser npm:neon
+dotfiles prune --project-root /path/to/other/projects bun
+dotfiles prune --apply vercel npm:agent-browser npm:neon
+```
+
+Cleanup keeps the current version of each tool, versions selected by projects,
+versions in use, and linked external installs. It checks Mise's tracked
+configuration as well as local selectors under `~/Projects`,
+`~/.codex/worktrees`, and any supplied `--project-root` directories.
+Include other local checkouts in the preview. Review any versions needed for
+ad hoc commands or recovery before applying.
+
+Apply previews each exact `mise uninstall tool@version` and checks running
+processes again immediately beforehand. Each uninstall can include the matching
+version-specific cache. Automatic pruning remains disabled.
+
 `dotfiles status` reads Mise's installed metadata with `MISE_OFFLINE=1`, never by
 running opted-in tools. It also reads `mise outdated --global --json` and
 Homebrew metadata without installing anything. Missing versions and failed
