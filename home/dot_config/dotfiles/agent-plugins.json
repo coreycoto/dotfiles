@@ -5,13 +5,13 @@
     {
       "name": "agent-plugins",
       "url": "https://github.com/coreycoto/agent-plugins.git",
-      "ref": "6921a1c9f3d40c7d25484792511b36514c66b8fe",
+      "ref": "8f042e687fe89dd98faefa862e9aac728748be6b",
       "optional": false,
       "plugins": {
-        "communication": "0.12.0",
-        "product-development": "0.12.0",
-        "product-management": "0.12.0",
-        "project-management": "0.12.0"
+        "communication": "0.13.0",
+        "product-development": "0.13.0",
+        "product-management": "0.13.0",
+        "project-management": "0.13.0"
       },
       "sparse_paths": [
         ".agents/plugins"
