@@ -161,8 +161,17 @@ def configuration(home):
     return tomllib.loads(path.read_text()) if path.exists() else {}
 
 
-def inventory(codex, home):
-    data = run([codex, "plugin", "list", "--json"], home)
+def inventory(codex, home, markets=()):
+    if markets:
+        result = {}
+        for name in markets:
+            rows = inventory_rows(run([codex, "plugin", "list", "--marketplace", name, "--json"], home))
+            result.update({key: row for key, row in rows.items() if row["marketplaceName"] == name})
+        return result
+    return inventory_rows(run([codex, "plugin", "list", "--json"], home))
+
+
+def inventory_rows(data):
     if not isinstance(data.get("installed"), list):
         raise ValueError("Codex did not establish installed plugin state")
     result = {}
@@ -542,7 +551,12 @@ def bootstrap_native(home, desired, codex, apply, include_private=False):
     if not match or tuple(map(int, match[1].split('.'))) < tuple(map(int, desired["min_codex"].split('.'))):
         raise ValueError("Codex is older than the declared minimum")
     before = configuration(home)
-    installed = inventory(codex, home) if (home / ".codex").is_dir() else {}
+    markets = [source["name"] for source in desired["marketplaces"]]
+    # Older clients and first installs need the unfiltered inventory.
+    if (tuple(map(int, match[1].split("."))) < (0, 179, 0)
+            or any(name not in before.get("marketplaces", {}) for name in markets)):
+        markets = []
+    installed = inventory(codex, home, markets) if (home / ".codex").is_dir() else {}
     sources = [s for s in desired["marketplaces"] if not s["optional"] or include_private or any(
         installed.get(f"{name}@{s['name']}", {}).get("enabled") is True for name in s["plugins"])]
     cache = home / ".local/share/agent-plugins"
@@ -573,7 +587,7 @@ def bootstrap_native(home, desired, codex, apply, include_private=False):
                 actions.append(action)
     report = {"applied": False, "codex": match[1], "planned_actions": actions, "completed_actions": [],
               "registry_publication_required": False, "registry_authentication": "machine-local",
-              "role_installation": "Each plugin's native Setup form", "hook_approval": "Native Codex review"}
+              "role_installation": "One native form for compatible shared upgrades, individual Setup otherwise", "hook_approval": "Native Codex review"}
     if not apply:
         return report
     cache.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -616,7 +630,7 @@ def bootstrap_native(home, desired, codex, apply, include_private=False):
                     or {k: v for k, v in after.get("plugins", {}).items() if k not in selected}
                     != {k: v for k, v in before.get("plugins", {}).items() if k not in selected}):
                 raise ValueError("Unrelated Codex settings changed")
-            final = inventory(codex, home) if edits or additions else installed
+            final = inventory(codex, home, markets) if edits or additions else installed
             report["verified_plugins"] = []
             for source in sources:
                 for name, version in source["plugins"].items():
@@ -629,7 +643,7 @@ def bootstrap_native(home, desired, codex, apply, include_private=False):
                     report["verified_plugins"].append({"plugin_id": selector, "version": version,
                         "cached_files_match_source": True, "source_ref": source["ref"]})
         report.update(applied=True, unrelated_settings_preserved=True, authentication="unverified",
-                      current_task_discovery="unverified", next_action="Use each plugin's Setup when hooks or agents change.")
+                      current_task_discovery="unverified", next_action="Open a fresh Codex session to review hooks and shared agent upgrades. Restart once after verification.")
         report.pop("current_action", None)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         report["failed_action"] = report.pop("current_action", {"kind": "prepare"})

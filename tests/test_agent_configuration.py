@@ -335,6 +335,21 @@ else:
                 module.manifest(path)
         self.assertEqual(self.config.read_bytes(), self.original)
 
+    def test_configured_catalog_inventory_keeps_exact_marketplace_identities(self):
+        module = load_script("agent-plugins")
+        calls = []
+
+        def run(args, home):
+            calls.append(args[1:])
+            return {"installed": [{"marketplaceName": market, "name": "example"}
+                                  for market in ("one", "two", "unrelated")]}
+
+        with mock.patch.dict(module.inventory.__globals__, run=run):
+            rows = module.inventory("codex", self.home, ["one", "two"])
+        self.assertEqual(set(rows), {"example@one", "example@two"})
+        self.assertEqual(calls, [["plugin", "list", "--marketplace", name, "--json"]
+                                 for name in ("one", "two")])
+
     def test_native_git_preview_has_no_home_writes_or_bundle_migration(self):
         module = load_script("agent-plugins")
         desired = module.manifest(REPO / "home/dot_config/dotfiles/agent-plugins.json")

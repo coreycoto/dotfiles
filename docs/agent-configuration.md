@@ -104,15 +104,22 @@ model request; they do not verify reviewer prompt delivery or approval behavior.
 ## Purpose-specific agents
 
 Each publisher owns its roles, model choices and native Setup workflow.
-Product Development 0.10.6 supplies six agents and Project Management 0.10.6
+Product Development supplies six agents and Project Management
 supplies five. Other catalogs and their selections belong in local configuration.
 Luna handles exploration, Sol handles demanding review and Astra is reserved
 for explicitly requested difficult architecture analysis. A parent model
 profile is unnecessary for this routing.
 
-Use each plugin's native Setup for changed hooks or agents. Restart when setup
-requests it and verify role discovery separately. Installation does not prove
-that an active chat reloaded its configuration or selected a role.
+After updating the selected plugins, open one fresh Codex session. Review
+changed hooks in Codex. Compatible enabled plugins with existing shared
+agents offer a single upgrade form through the first eligible plugin in
+alphabetical order. Use that plugin's Setup action if the form does not
+appear. Review the versions, targets and roles before accepting.
+
+First installs and project roles still use individual Setup. If a group
+stops, earlier verified updates and backups remain. Resolve the reported
+issue and check each plugin's status. Restart once after all updates verify,
+then check native role discovery and selection separately.
 
 ## Personal plugins
 
@@ -121,8 +128,9 @@ exact Git commits and plugin versions, installed through native Git catalogs.
 Each catalog uses the declared `.agents/plugins` sparse checkout; source
 verification independently reads the full pinned publisher tree.
 The public selection includes Communication, Product Development, Product
-Management and Project Management 0.10.6 at
-`9d45fc8a1aad7e83da0ab96079dff723dda6e1f5`.
+Management and Project Management. The manifest records the current revision.
+For existing catalogs on Codex 0.179.0 and later, the updater queries just
+the declared marketplaces so unrelated sources cannot stall discovery.
 
 ```sh
 dotfiles-plugins
